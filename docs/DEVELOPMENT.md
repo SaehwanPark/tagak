@@ -16,21 +16,21 @@
 ### macOS
 
 ```sh
-npm ci --include=dev
-npm run desktop:dev
-npm run desktop:build
+pnpm install --frozen-lockfile
+pnpm run desktop:dev
+pnpm run desktop:build
 ```
 
-DMG는 `src-tauri/target/release/bundle/dmg/`에 생성됩니다. 패키징 전에 오프라인 제3자 고지 파일을 `package-lock.json`과 현재 macOS 대상의 `Cargo.lock`에서 갱신합니다.
+DMG는 `src-tauri/target/release/bundle/dmg/`에 생성됩니다. 패키징 전에 오프라인 제3자 고지 파일을 `pnpm-lock.yaml`과 현재 macOS 대상의 `Cargo.lock`에서 갱신합니다.
 
 ### Windows 11 x64
 
 Windows PowerShell에서 저장소를 연 뒤 실행합니다.
 
 ```powershell
-npm ci --include=dev
-npm run desktop:dev
-npm run desktop:build:windows
+pnpm install --frozen-lockfile
+pnpm run desktop:dev
+pnpm run desktop:build:windows
 ```
 
 per-user NSIS 설치 파일은 `src-tauri/target/release/bundle/nsis/`에 생성됩니다. 패키징 전에 오프라인 제3자 고지 파일을 현재 Windows 대상에 맞춰 갱신합니다.
@@ -40,8 +40,8 @@ Linux Tauri 데스크톱 앱은 지원하지 않습니다. WSL2에서는 Linux �
 ## 브라우저 개발 실행
 
 ```sh
-npm ci
-npm run build
+pnpm install --frozen-lockfile
+pnpm run build
 node serve.mjs
 ```
 
@@ -50,17 +50,17 @@ node serve.mjs
 ## 검증 명령
 
 ```sh
-npm run test                    # Vitest 단위 테스트
-npx playwright install chromium # 최초 1회
-npm run test:e2e                # Playwright 브라우저 E2E
-npm run verify                  # 단위 테스트, 프로덕션 빌드, E2E
-npm run text-licenses:update    # TEXT-LICENSES.md 다시 생성
-npm run notices:update          # 오프라인 의존성·콘텐츠 고지 갱신
+pnpm test                             # Vitest 단위 테스트
+pnpm exec playwright install chromium # 최초 1회
+pnpm run test:e2e                     # Playwright 브라우저 E2E
+pnpm run verify                       # 단위 테스트, 프로덕션 빌드, E2E
+pnpm run text-licenses:update         # TEXT-LICENSES.md 다시 생성
+pnpm run notices:update               # 오프라인 의존성·콘텐츠 고지 갱신
 ```
 
 ## GitHub Actions 릴리즈
 
-`.github/workflows/release.yml`은 PR에서 macOS ARM64와 Windows x64의 검증·패키지 빌드를 모두 실행한다. `npm ci --include=dev`와 Playwright E2E 뒤에 macOS ARM64 DMG, Windows x64 현재 사용자용 NSIS 설치 파일을 생성한다. Windows 번들러 NSIS가 runner에 없으면 설치한다.
+`.github/workflows/release.yml`은 PR에서 macOS ARM64와 Windows x64의 검증·패키지 빌드를 모두 실행한다. `pnpm install --frozen-lockfile`과 Playwright E2E 뒤에 macOS ARM64 DMG, Windows x64 현재 사용자용 NSIS 설치 파일을 생성한다. Windows 번들러 NSIS가 runner에 없으면 설치한다.
 
 `vMAJOR.MINOR.PATCH` 태그를 푸시하거나 같은 태그를 선택해 workflow dispatch를 실행하면 두 플랫폼 빌드가 모두 성공한 뒤 정식 GitHub Release를 게시한다. 태그, checkout 커밋, package.json·lockfile·Tauri·Cargo 버전의 일치를 확인하고, 자산을 동일 커밋에서 만든 뒤 SHA-256 목록과 CHANGELOG.md의 버전별 노트를 첨부한다. 기존 릴리즈를 덮어쓰지 않는다. 빌드 job은 `contents: read`, 릴리즈 job만 `contents: write` 권한을 받는다.
 

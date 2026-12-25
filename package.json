@@ -4,6 +4,7 @@
   "private": true,
   "license": "Apache-2.0",
   "type": "module",
+  "packageManager": "pnpm@12.30.1",
   "engines": {
     "node": ">=22.12.0"
   },
@@ -13,14 +14,14 @@
     "start": "node serve.mjs",
     "tauri": "tauri",
     "desktop:dev": "tauri dev",
-    "desktop:build": "npm run notices:update && tauri build",
-    "desktop:build:windows": "npm run notices:update && tauri build --bundles nsis",
+    "desktop:build": "pnpm run notices:update && tauri build",
+    "desktop:build:windows": "pnpm run notices:update && tauri build --bundles nsis",
     "typecheck": "tsc -b --pretty",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "text-licenses:update": "node scripts/update-text-licenses.mjs",
     "notices:update": "node scripts/update-third-party-notices.mjs",
-    "verify": "npm run test && npm run build && npm run test:e2e"
+    "verify": "pnpm run test && pnpm run build && pnpm run test:e2e"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.12.5",
@@ -40,8 +41,5 @@
     "typescript": "^7.0.2",
     "vite": "^8.3.8",
     "vitest": "^5.1.0"
-  },
-  "allowScripts": {
-    "fsevents@2.3.3": true
   }
 }

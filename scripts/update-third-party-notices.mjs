@@ -39,18 +39,32 @@ function table(headers, rows) {
   return `<div class="table-scroll"><table><thead><tr>${headers.map((header) => `<th scope="col">${header}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
 }
 
-const npmLock = readJson("package-lock.json");
-const npmRuntime = Object.entries(npmLock.packages ?? {})
-  .filter(([name, dependency]) => name.startsWith("node_modules/") && dependency.dev !== true)
-  .map(([name, dependency]) => ({
-    name: name.slice("node_modules/".length).split("/node_modules/").at(-1),
-    version: dependency.version,
-    license: dependency.license,
-  }))
+const pnpmLicenses = spawnSync("pnpm", ["licenses", "list", "--prod", "--json"], {
+  cwd: root,
+  encoding: "utf8",
+  shell: process.platform === "win32",
+  maxBuffer: 32 * 1024 * 1024,
+});
+
+if (pnpmLicenses.status !== 0) {
+  throw new Error(`pnpm licenses list failed: ${pnpmLicenses.stderr || pnpmLicenses.error?.message || pnpmLicenses.status}`);
+}
+
+const licensesByType = JSON.parse(pnpmLicenses.stdout);
+const npmRuntime = Object.entries(licensesByType)
+  .flatMap(([licenseKey, packages]) =>
+    packages.flatMap((dependency) =>
+      (dependency.versions ?? [dependency.version]).filter(Boolean).map((version) => ({
+        name: dependency.name,
+        version,
+        license: dependency.license || licenseKey,
+      })),
+    ),
+  )
   .sort((left, right) => left.name.localeCompare(right.name) || left.version.localeCompare(right.version));
 
-if (npmRuntime.some((dependency) => !dependency.license)) {
-  throw new Error("A production npm dependency has no license metadata in package-lock.json");
+if (npmRuntime.length === 0 || npmRuntime.some((dependency) => !dependency.license || dependency.license === "Unknown")) {
+  throw new Error("A production npm dependency has no license metadata in pnpm-lock.yaml");
 }
 
 const cargo = spawnSync("cargo", [
@@ -189,7 +203,7 @@ const html = `<!doctype html>
     ${table(["타각 테마", "참고 출처 및 라이선스 파일", "출처 라이선스"], themeRows)}
 
     <h2>JavaScript 런타임 의존성 (${npmRuntime.length}개)</h2>
-    <p>아래는 <code>package-lock.json</code>에 고정된 프로덕션 의존성과 라이선스 표현입니다. 개발 전용 도구는 최종 앱의 런타임 목록에서 제외했습니다. 각 의존성의 고지와 배포 조건은 표시된 라이선스에 따릅니다.</p>
+    <p>아래는 <code>pnpm-lock.yaml</code>에 고정된 프로덕션 의존성과 라이선스 표현입니다. 개발 전용 도구는 최종 앱의 런타임 목록에서 제외했습니다. 각 의존성의 고지와 배포 조건은 표시된 라이선스에 따릅니다.</p>
     ${table(["패키지", "버전", "라이선스 표현"], npmRows)}
 
     <h2>Rust 네이티브 의존성 (${cargoPackages.length}개)</h2>

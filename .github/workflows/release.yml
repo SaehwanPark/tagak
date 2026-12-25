@@ -37,11 +37,14 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
           node-version: 22.12.0
-          cache: npm
+          cache: pnpm
 
       - name: Confirm the checked out commit
         shell: bash
@@ -74,13 +77,13 @@ jobs:
           cache-workspaces: src-tauri -> target
 
       - name: Install JavaScript dependencies from the lockfile
-        run: npm ci --include=dev
+        run: pnpm install --frozen-lockfile
 
       - name: Install Playwright Chromium
-        run: npx playwright install chromium
+        run: pnpm exec playwright install chromium
 
       - name: Run unit tests, web build, and browser E2E
-        run: npm run verify
+        run: pnpm run verify
 
       - name: Install NSIS
         if: runner.os == 'Windows'
@@ -92,7 +95,7 @@ jobs:
 
       - name: Build macOS ARM64 DMG
         if: runner.os == 'macOS'
-        run: npm run desktop:build
+        run: pnpm run desktop:build
 
       - name: Stage macOS ARM64 DMG
         if: runner.os == 'macOS'
@@ -125,7 +128,7 @@ jobs:
 
       - name: Build Windows x64 per-user NSIS installer
         if: runner.os == 'Windows'
-        run: npm run desktop:build:windows
+        run: pnpm run desktop:build:windows
 
       - name: Stage Windows x64 per-user NSIS installer
         if: runner.os == 'Windows'

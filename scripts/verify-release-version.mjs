@@ -37,12 +37,10 @@ function readCargoLockVersion(path, packageName) {
 }
 
 const packageJson = readJson("package.json");
-const packageLock = readJson("package-lock.json");
 const tauriConfig = readJson("src-tauri/tauri.conf.json");
 const specVersion = readFileSync("docs/SPEC.md", "utf8").match(/^현재 버전은.*v([0-9.]+)/m)?.[1];
 const versions = {
   "package.json": packageJson.version,
-  "package-lock.json": packageLock.version,
   "tauri.conf.json": tauriConfig.version,
   "Cargo.toml": readCargoPackageVersion("src-tauri/Cargo.toml"),
   "Cargo.lock": readCargoLockVersion("src-tauri/Cargo.lock", "tagak"),
